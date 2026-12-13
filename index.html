@@ -771,7 +771,7 @@ function init(){
     if(!saved.archives[date]) saved.archives[date]=clone(saved.archives[$('mmDate').value]||MM.prices);
     if(!saved.archives[date][div])saved.archives[date][div]={};
     saved.archives[date][div][id]=note?[min,max,note]:[min,max];
-    const ok=persist();fillDates(date);renderPrices();
+    const ok=persist();fillDates(date);renderPrices();window.dispatchEvent(new CustomEvent('mm-price-saved',{detail:{date,div,id,min,max,note}}));
     $('mmUpdateMsg').textContent=ok?('সংরক্ষণ হয়েছে: '+dateLabel(date)+' · '+divName(div)+' · '+prod(id).name+' '+money(min)+'–'+money(max)):'এই ভিউয়ারে সংরক্ষণ করা যায়নি। ফাইলটি Chrome-এ খুলুন।';
   };
   $('mmAddProduct').onclick=()=>{
@@ -797,9 +797,18 @@ function init(){
     if(q.trim()){$('mmSearch').value=q.trim();renderPrices();$('dailyPrices').scrollIntoView({behavior:'smooth'});}
     else $('dailyPrices').scrollIntoView({behavior:'smooth'});
   };
+  window.mmApplyRemote=function(date,entries){
+    if(!saved.archives[date]) saved.archives[date]=clone(saved.archives[MM.todayDate]||MM.prices);
+    Object.entries(entries||{}).forEach(([div,vals])=>{ if(!saved.archives[date][div])saved.archives[date][div]={}; Object.entries(vals||{}).forEach(([id,v])=>{saved.archives[date][div][id]=v;}); });
+    persist(); const cur=$('mmDate').value; fillDates(cur>=date?cur:date); renderPrices();
+  };
   fillGeo(0); renderPrices();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-live.js"></script>
 </body></html>
